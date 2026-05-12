@@ -1,0 +1,12 @@
+# Git ignore file
+node_modules/
+dist/
+.env
+keys/
+nginx/ssl/
+uploads/
+*.log
+.DS_Store
+Thumbs.db
+frontend/dist/
+frontend/node_modules/

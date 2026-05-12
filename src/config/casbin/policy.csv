@@ -1,0 +1,97 @@
+# Casbin Policy File
+# Format: p, role, resource, action
+#
+# Resources:
+#   patients:contacts     - Patient demographic/contact data
+#   patients:medical      - Medical history
+#   appointments          - Appointment records
+#   treatment_notes       - Clinical treatment notes
+#   dental_chart          - Dental chart entries
+#   files                 - X-rays and documents
+#   invoices              - Billing invoices
+#   staff                 - Staff accounts
+#   audit_log             - Audit trail
+#   system_config         - Clinic settings
+#
+# Actions: read, create, update, delete
+
+# ── RECEPTIONIST ──────────────────────────────────────────────────────────────
+p, RECEPTIONIST, patients:contacts, read
+p, RECEPTIONIST, patients:contacts, create
+p, RECEPTIONIST, patients:contacts, update
+p, RECEPTIONIST, patients:medical, read
+p, RECEPTIONIST, appointments, read
+p, RECEPTIONIST, appointments, create
+p, RECEPTIONIST, appointments, update
+p, RECEPTIONIST, appointments, delete
+p, RECEPTIONIST, files, read
+p, RECEPTIONIST, invoices, read
+p, RECEPTIONIST, invoices, create
+p, RECEPTIONIST, staff, read
+
+# ── ASSISTANT ─────────────────────────────────────────────────────────────────
+p, ASSISTANT, patients:contacts, read
+p, ASSISTANT, patients:medical, read
+p, ASSISTANT, patients:medical, create
+p, ASSISTANT, patients:medical, update
+p, ASSISTANT, appointments, read
+p, ASSISTANT, appointments, create
+p, ASSISTANT, appointments, update
+p, ASSISTANT, treatment_notes, read
+p, ASSISTANT, treatment_notes, create
+p, ASSISTANT, dental_chart, read
+p, ASSISTANT, dental_chart, create
+p, ASSISTANT, files, read
+p, ASSISTANT, files, create
+p, ASSISTANT, staff, read
+
+# ── DENTIST ───────────────────────────────────────────────────────────────────
+p, DENTIST, patients:contacts, read
+p, DENTIST, patients:contacts, create
+p, DENTIST, patients:contacts, update
+p, DENTIST, patients:medical, read
+p, DENTIST, patients:medical, create
+p, DENTIST, patients:medical, update
+p, DENTIST, appointments, read
+p, DENTIST, appointments, create
+p, DENTIST, appointments, update
+p, DENTIST, treatment_notes, read
+p, DENTIST, treatment_notes, create
+p, DENTIST, treatment_notes, update
+p, DENTIST, treatment_notes, delete
+p, DENTIST, dental_chart, read
+p, DENTIST, dental_chart, create
+p, DENTIST, dental_chart, update
+p, DENTIST, dental_chart, delete
+p, DENTIST, files, read
+p, DENTIST, files, create
+p, DENTIST, files, update
+p, DENTIST, files, delete
+p, DENTIST, invoices, read
+p, DENTIST, staff, read
+
+# ── ADMIN ─────────────────────────────────────────────────────────────────────
+p, ADMIN, patients:contacts, read
+p, ADMIN, patients:contacts, create
+p, ADMIN, patients:contacts, update
+p, ADMIN, patients:contacts, delete
+p, ADMIN, patients:medical, read
+p, ADMIN, appointments, read
+p, ADMIN, appointments, create
+p, ADMIN, appointments, update
+p, ADMIN, appointments, delete
+p, ADMIN, files, read
+p, ADMIN, files, delete
+p, ADMIN, invoices, read
+p, ADMIN, invoices, create
+p, ADMIN, invoices, update
+p, ADMIN, invoices, delete
+p, ADMIN, staff, read
+p, ADMIN, staff, create
+p, ADMIN, staff, update
+p, ADMIN, staff, delete
+p, ADMIN, audit_log, read
+p, ADMIN, system_config, read
+p, ADMIN, system_config, create
+p, ADMIN, system_config, update
+p, ADMIN, system_config, delete
