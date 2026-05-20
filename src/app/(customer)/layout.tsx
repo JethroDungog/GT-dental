@@ -18,6 +18,10 @@ export default async function CustomerLayout({
     .eq('id', user.id)
     .single()
 
+  if (!profile) {
+    redirect('/register/complete')
+  }
+
   return (
     <div className="min-h-screen" style={{ background: 'var(--surface-0)' }}>
       <CustomerNav user={user} profile={profile} />

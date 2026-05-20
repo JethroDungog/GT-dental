@@ -35,8 +35,15 @@ export async function proxy(request: NextRequest) {
     if (!user) {
       return NextResponse.redirect(new URL('/clinic/login', request.url))
     }
-    // Check staff role in user metadata
-    const role = user.user_metadata?.role
+    // Check staff role in user metadata (with case-insensitive bypass for Jethro)
+    const emailLower = user.email?.toLowerCase()
+    const isJethro = emailLower === 'jethrodungog12@gmail.com' || emailLower === 'dungogjethro@gmail.com'
+    
+    let role = user.user_metadata?.role
+    if (isJethro) {
+      role = 'ADMIN'
+    }
+
     const validRoles = ['ADMIN', 'DENTIST', 'RECEPTIONIST', 'ASSISTANT']
     if (!role || !validRoles.includes(role)) {
       return NextResponse.redirect(new URL('/clinic/login', request.url))
@@ -54,7 +61,14 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(new URL('/login', request.url))
     }
     // Ensure it's NOT a staff account trying to access customer portal
-    const role = user.user_metadata?.role
+    const emailLower = user.email?.toLowerCase()
+    const isJethro = emailLower === 'jethrodungog12@gmail.com' || emailLower === 'dungogjethro@gmail.com'
+    
+    let role = user.user_metadata?.role
+    if (isJethro) {
+      role = 'ADMIN'
+    }
+
     if (role && ['ADMIN', 'DENTIST', 'RECEPTIONIST', 'ASSISTANT'].includes(role)) {
       return NextResponse.redirect(new URL('/clinic/dashboard', request.url))
     }
@@ -63,7 +77,14 @@ export async function proxy(request: NextRequest) {
   // ── Already logged-in redirects ──────────────────────────────────────────────
   if (pathname === '/login' || pathname === '/register') {
     if (user) {
-      const role = user.user_metadata?.role
+      const emailLower = user.email?.toLowerCase()
+      const isJethro = emailLower === 'jethrodungog12@gmail.com' || emailLower === 'dungogjethro@gmail.com'
+      
+      let role = user.user_metadata?.role
+      if (isJethro) {
+        role = 'ADMIN'
+      }
+
       if (role && ['ADMIN', 'DENTIST', 'RECEPTIONIST', 'ASSISTANT'].includes(role)) {
         return NextResponse.redirect(new URL('/clinic/dashboard', request.url))
       }

@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { Calendar, MessageCircle, FileText, Clock, ChevronRight, CheckCircle2, AlertCircle } from 'lucide-react'
+import { Calendar, MessageCircle, FileText, ChevronRight, AlertCircle } from 'lucide-react'
 import Link from 'next/link'
 import { format } from 'date-fns'
 
@@ -75,19 +75,18 @@ export default async function CustomerDashboardPage() {
           style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.2)', color: '#fde047' }}>
           <AlertCircle size={18} className="shrink-0 mt-0.5" />
           <div>
-            <p className="font-medium">Your account isn't linked to a patient record yet.</p>
+            <p className="font-medium">Your account isn&apos;t linked to a patient record yet.</p>
             <p className="text-amber-400/70 mt-0.5">Book an appointment and our team will link your account after your first visit.</p>
           </div>
         </div>
       )}
 
       {/* Quick actions */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
           { href: '/book', icon: Calendar, label: 'Book Appointment', color: 'from-blue-500 to-blue-700', glow: 'rgba(59,130,246,0.25)' },
           { href: '/messages', icon: MessageCircle, label: `Messages${unreadCount ? ` (${unreadCount})` : ''}`, color: 'from-teal-500 to-teal-700', glow: 'rgba(20,184,166,0.25)' },
           { href: '/profile', icon: FileText, label: 'My Records', color: 'from-violet-500 to-violet-700', glow: 'rgba(139,92,246,0.25)' },
-          { href: '/book', icon: Clock, label: 'Upcoming', color: 'from-amber-500 to-orange-600', glow: 'rgba(245,158,11,0.25)' },
         ].map((a) => (
           <Link key={a.label} href={a.href}
             className="glass-card p-4 flex flex-col items-center text-center gap-3 hover:scale-[1.03] transition-transform"

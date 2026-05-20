@@ -24,9 +24,12 @@ export default function MessagesPage() {
   const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    let isMounted = true
+    let channel: ReturnType<typeof supabase.channel> | null = null
+
     async function init() {
       const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
+      if (!user || !isMounted) return
       setCustomerId(user.id)
 
       // Load messages
@@ -36,6 +39,7 @@ export default function MessagesPage() {
         .eq('customer_id', user.id)
         .order('created_at', { ascending: true })
 
+      if (!isMounted) return
       setMessages(data || [])
       setLoading(false)
 
@@ -48,8 +52,8 @@ export default function MessagesPage() {
         .eq('is_read', false)
 
       // Real-time subscription
-      const channel = supabase
-        .channel('customer-messages')
+      const subChannel = supabase
+        .channel(`customer-messages-${user.id}`)
         .on(
           'postgres_changes',
           {
@@ -64,10 +68,21 @@ export default function MessagesPage() {
         )
         .subscribe()
 
-      return () => { supabase.removeChannel(channel) }
+      if (!isMounted) {
+        supabase.removeChannel(subChannel)
+      } else {
+        channel = subChannel
+      }
     }
     init()
-  }, [])
+
+    return () => {
+      isMounted = false
+      if (channel) {
+        supabase.removeChannel(channel)
+      }
+    }
+  }, [supabase])
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })

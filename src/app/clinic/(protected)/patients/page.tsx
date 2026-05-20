@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
-import { UserPlus, Search } from 'lucide-react'
+import { UserPlus } from 'lucide-react'
 
 export default async function PatientsPage() {
   const supabase = await createClient()
