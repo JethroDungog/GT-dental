@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
-import { Send, MessageCircle, User } from 'lucide-react'
+import { Send, MessageCircle } from 'lucide-react'
 import { format } from 'date-fns'
 
 type Message = {
@@ -34,33 +34,7 @@ export default function ClinicMessagesPage() {
   const [staffId, setStaffId] = useState<string | null>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    async function init() {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
-      setStaffId(user.id)
-      loadThreads()
-
-      const channel = supabase
-        .channel('staff-messages')
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
-          const msg = payload.new as Message
-          if (msg.sender_type === 'customer') {
-            loadThreads() // Refresh thread list to show new message/unread count
-          }
-          if (activeCustomerId === msg.customer_id) {
-            setMessages((prev) => [...prev, msg])
-            if (msg.sender_type === 'customer') markAsRead(msg.customer_id)
-          }
-        })
-        .subscribe()
-
-      return () => { supabase.removeChannel(channel) }
-    }
-    init()
-  }, [activeCustomerId])
-
-  async function loadThreads() {
+  const loadThreads = useCallback(async () => {
     // Basic aggregation for UI
     const { data: profiles } = await supabase.from('customer_profiles').select('id, full_name')
     const { data: msgs } = await supabase.from('messages').select('*').order('created_at', { ascending: false })
@@ -90,7 +64,64 @@ export default function ClinicMessagesPage() {
 
     setThreads(Array.from(tMap.values()))
     setLoading(false)
-  }
+  }, [supabase])
+
+  const markAsRead = useCallback(async (customerId: string) => {
+    await supabase
+      .from('messages')
+      .update({ is_read: true })
+      .eq('customer_id', customerId)
+      .eq('sender_type', 'customer')
+      .eq('is_read', false)
+    
+    // Update local thread state
+    setThreads(prev => prev.map(t => t.customer_id === customerId ? { ...t, unread: 0 } : t))
+  }, [supabase])
+
+  const activeCustomerIdRef = useRef<string | null>(null)
+  useEffect(() => {
+    activeCustomerIdRef.current = activeCustomerId
+  }, [activeCustomerId])
+
+  useEffect(() => {
+    let isMounted = true
+    let channel: ReturnType<typeof supabase.channel> | null = null
+
+    async function init() {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user || !isMounted) return
+      setStaffId(user.id)
+      loadThreads()
+
+      const subChannel = supabase
+        .channel('staff-messages')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
+          const msg = payload.new as Message
+          if (msg.sender_type === 'customer') {
+            loadThreads() // Refresh thread list to show new message/unread count
+          }
+          if (activeCustomerIdRef.current === msg.customer_id) {
+            setMessages((prev) => [...prev, msg])
+            if (msg.sender_type === 'customer') markAsRead(msg.customer_id)
+          }
+        })
+        .subscribe()
+
+      if (!isMounted) {
+        supabase.removeChannel(subChannel)
+      } else {
+        channel = subChannel
+      }
+    }
+    init()
+
+    return () => {
+      isMounted = false
+      if (channel) {
+        supabase.removeChannel(channel)
+      }
+    }
+  }, [loadThreads, markAsRead, supabase])
 
   async function selectThread(customerId: string) {
     setActiveCustomerId(customerId)
@@ -101,18 +132,6 @@ export default function ClinicMessagesPage() {
       .order('created_at', { ascending: true })
     setMessages(data || [])
     markAsRead(customerId)
-  }
-
-  async function markAsRead(customerId: string) {
-    await supabase
-      .from('messages')
-      .update({ is_read: true })
-      .eq('customer_id', customerId)
-      .eq('sender_type', 'customer')
-      .eq('is_read', false)
-    
-    // Update local thread state
-    setThreads(prev => prev.map(t => t.customer_id === customerId ? { ...t, unread: 0 } : t))
   }
 
   useEffect(() => {

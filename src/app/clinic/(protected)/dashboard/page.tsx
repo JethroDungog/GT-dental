@@ -5,10 +5,22 @@ import Link from 'next/link'
 import { format } from 'date-fns'
 
 export default async function ClinicDashboardPage() {
+  console.log('[DASHBOARD] Rendering clinic dashboard page...')
   const supabase = await createClient()
+  console.log('[DASHBOARD] Fetching user...')
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/clinic/login')
+  if (!user) {
+    console.log('[DASHBOARD] No user found, redirecting to login...')
+    redirect('/clinic/login')
+  }
+  console.log('[DASHBOARD] User logged in:', user.email)
 
+  const todayStr = new Date().toISOString().split('T')[0]
+  const tomorrow = new Date()
+  tomorrow.setDate(tomorrow.getDate() + 1)
+  const tomorrowStr = tomorrow.toISOString().split('T')[0]
+
+  console.log('[DASHBOARD] Fetching database stats...')
   // Stats
   const [
     { count: totalPatients },
@@ -16,11 +28,21 @@ export default async function ClinicDashboardPage() {
     { count: pendingRequests },
     { count: unreadMessages },
   ] = await Promise.all([
-    supabase.from('patients').select('*', { count: 'exact', head: true }),
-    supabase.from('appointments')
-      .select('*', { count: 'exact', head: true })
-      .gte('scheduled_at', new Date().toISOString().split('T')[0])
-      .lt('scheduled_at', new Date(Date.now() + 86400000).toISOString().split('T')[0]),
+    (async () => {
+      console.log('[DASHBOARD] Fetching totalPatients...')
+      const res = await supabase.from('patients').select('*', { count: 'exact', head: true })
+      console.log('[DASHBOARD] Fetching totalPatients done:', res.count)
+      return res
+    })(),
+    (async () => {
+      console.log('[DASHBOARD] Fetching todayAppts...')
+      const res = await supabase.from('appointments')
+        .select('*', { count: 'exact', head: true })
+        .gte('scheduled_at', todayStr)
+        .lt('scheduled_at', tomorrowStr)
+      console.log('[DASHBOARD] Fetching todayAppts done:', res.count)
+      return res
+    })(),
     supabase.from('appointment_requests')
       .select('*', { count: 'exact', head: true })
       .eq('status', 'PENDING'),
@@ -34,8 +56,8 @@ export default async function ClinicDashboardPage() {
   const { data: todayList } = await supabase
     .from('appointments')
     .select('*, patient:patients(first_name, last_name), dentist:staff!dentist_id(name)')
-    .gte('scheduled_at', new Date().toISOString().split('T')[0])
-    .lt('scheduled_at', new Date(Date.now() + 86400000).toISOString().split('T')[0])
+    .gte('scheduled_at', todayStr)
+    .lt('scheduled_at', tomorrowStr)
     .order('scheduled_at', { ascending: true })
     .limit(8)
 

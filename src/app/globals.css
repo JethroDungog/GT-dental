@@ -51,6 +51,10 @@ body {
   min-height: 100vh;
 }
 
+input, select, textarea, button {
+  font-family: inherit;
+}
+
 /* ─── Scrollbar ──────────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--surface-1); }
@@ -118,25 +122,42 @@ body {
 }
 
 /* ─── Form inputs ────────────────────────────────────────────────────────────── */
-.input-field {
+:where(.input-field) {
   width: 100%;
   padding: 0.75rem 1rem;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid var(--border-default);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
   border-radius: var(--radius-md);
-  color: var(--text-primary);
+  color: #0f172a;
   font-size: 0.9375rem;
   transition: border-color 0.2s, box-shadow 0.2s;
   outline: none;
 }
-.input-field::placeholder { color: var(--text-muted); }
+.input-field::placeholder { color: #64748b; }
+.input-field option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
 .input-field:focus {
   border-color: var(--brand-500);
   box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
 }
 .input-field:disabled {
-  opacity: 0.5;
+  background-color: #f1f5f9;
+  color: #94a3b8;
+  opacity: 0.8;
   cursor: not-allowed;
+}
+
+/* Ensure padding overrides are respected on input fields with icons */
+.pl-9 {
+  padding-left: 2.25rem !important;
+}
+.pl-10 {
+  padding-left: 2.5rem !important;
+}
+.pr-10 {
+  padding-right: 2.5rem !important;
 }
 
 /* ─── Label ──────────────────────────────────────────────────────────────────── */
